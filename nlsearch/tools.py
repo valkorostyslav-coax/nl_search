@@ -165,7 +165,7 @@ ASK_CLARIFICATION = {
         ["reason", "question", "options"],
     ),
 }
-с
+
 CANNOT_TRANSLATE = {
     "name": "cannot_translate",
     "description": (
