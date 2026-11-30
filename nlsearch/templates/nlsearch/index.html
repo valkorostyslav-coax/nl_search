@@ -1,0 +1,44 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stayly · Find your stay</title>
+  <link rel="stylesheet" href="{% static 'nlsearch/app.css' %}">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="logo" href="/"><span class="logo-mark">S</span>Stayly</a>
+    <span class="nav-note">Apartments, villas, cabins and more across Ukraine</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Find your next stay</h1>
+    <p class="lead">Just say what you’re looking for, like you would to a friend.</p>
+    <form id="search-form" class="search" autocomplete="off">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input id="q" name="q" maxlength="300" placeholder="Cheap place in Lviv this weekend for 2 people" autofocus>
+      <button type="submit" class="primary">Search</button>
+    </form>
+    <div class="hero-tools">
+      <label class="toggle"><input type="checkbox" id="use-loc"><span>📍 Use my location for “near me”</span></label>
+      <span id="loc-status" class="hero-note"></span>
+      <button type="button" id="classic-btn" class="hero-link">Search with filters instead</button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div id="status" class="status" hidden></div>
+  <section id="output"></section>
+</main>
+
+<template id="tpl-loading">
+  <div class="loading"><span class="spinner"></span>Finding stays for you…</div>
+</template>
+<script src="{% static 'nlsearch/app.js' %}"></script>
+</body>
+</html>

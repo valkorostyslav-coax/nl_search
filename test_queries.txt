@@ -1,0 +1,65 @@
+Queries to type into the search box (http://127.0.0.1:8000/).
+Needs the server running (manage.py runserver) and ANTHROPIC_API_KEY set in .env.
+Format: query  ->  expected behaviour
+
+
+REALISTIC QUERIES (13)
+
+2-bedroom apartments in Lviv under 2500 per night
+    -> chips: city, type, bedrooms 2, price <= 2500
+confirmed bookings in Kyiv
+    -> routed to /api/bookings/ (not properties)
+villas with a pool and sea view in Odesa, best rated first
+    -> amenities chip + ordering "Rating"
+villa in Odesa from Dec 20 to Dec 23 for 6 guests
+    -> explicit dates normalized to ISO, guests 6+
+cheap place in Lviv this weekend for 2 people
+    -> "cheap" = cheapest third of Lviv prices (see "derived" under the chip); weekend resolved to dates
+pet-friendly cabin near me with a sauna
+    -> asks for location (clarification); with "Share my location" ticked: radius 5 km
+cancelled bookings from last quarter over 10k
+    -> bookings, status cancelled, date range of the previous quarter, total >= 10000
+something nice and highly rated in Bukovel for a family of 5 next month
+    -> "next month" is a flexible window: note chip, no availability filter
+under 2k a night in Kyiv with a workspace and fast wifi
+    -> "2k" = 2000; "fast" has no filter: listed as "not searchable"
+show upcoming bookings in Odesa and find a cheap studio there for next weekend
+    -> two searches (bookings + properties) in one answer
+дешева квартира у Львові на ці вихідні
+    -> Ukrainian input works
+скасовані бронювання за минулий місяць
+    -> Ukrainian, bookings
+apartments with a jacuzzi in Kyiv
+    -> searches what it can; "jacuzzi" shown as not searchable
+
+
+EDGE CASES (10)
+
+Clarification (ambiguity)
+Lviv in December
+    -> asks: properties or bookings?
+cheap luxury villa in Bukovel
+    -> contradiction: asks which one matters (cheap / luxury)
+apartments in Kyiv between 3000 and 1500
+    -> inverted range: asks which order is meant
+beach house in Springfield
+    -> unknown city: asks to pick a city (or shows suggestions)
+
+Validation / normalization
+studio in Lvov with kitchen
+    -> typo/alias "Lvov" corrected to Lviv, shown on the chip
+flats in Lviv available last weekend
+    -> past dates cannot be booked: dropped, with an explanation
+apartmnets in Kyiv with a pool
+    -> typo handled; if 0 results: "remove a filter" suggestions with counts
+
+Fallback to the classic filter form (low confidence / not a search)
+what's the weather in Odesa tomorrow?
+    -> out of scope: filter form shown
+cancel my booking for Friday
+    -> an action, not a search: filter form shown
+a place that feels like home
+    -> nothing filterable: filter form shown
+
+Chips (edit / refine)
+After any search: remove a chip with x, or click a chip to edit its value; the search re-runs without a new model call.

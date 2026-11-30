@@ -1,0 +1,39 @@
+@startuml C4_Elements
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Component Diagram for <Container / Feature Name> (L3)
+
+LAYOUT_TOP_DOWN()
+skinparam linetype polyline
+
+' Scope: the internals of ONE container. Reuse the container's exact alias,
+' name, and description from architecture_containers.puml.
+
+Container_Boundary(api_services, "<API Services>") {
+    ' --- Components: Component(alias, "Name", "Technology", "Responsibility") ---
+    Component(rest_controller, "<REST Controller>", "<Nest.js Controller>", "<handles incoming HTTP requests for ...>")
+    Component(feature_service, "<Feature Service>", "<TypeScript>", "<business logic of the feature>")
+    Component(feature_repository, "<Feature Repository>", "<TypeORM/PostgreSQL>", "<persistence for ...>")
+    Component(cache_manager, "<Cache Manager>", "<Valkey/Redis>", "<read-through caching for ...>")
+    Component(queue_consumer, "<Queue Consumer>", "<kafkajs / BullMQ>", "<consumes ... events>")
+}
+
+' --- Neighbours the components talk to (copy from the container diagram) ---
+Container(web_app, "<Web Application>", "<React.js>", "<frontend>")
+ContainerDb(app_db, "<Application Database>", "<AWS RDS PostgreSQL>", "<what it stores>")
+ContainerDb(cache, "<Cache Engine>", "<AWS ElastiCache (Valkey)>", "<hot data>")
+ContainerDb(msg_broker, "<Message Broker>", "<Amazon MSK (Kafka)>", "<event streaming>")
+System_Ext(third_party_api, "<Third-Party API>", "<what it provides>")
+
+' --- Relationships: Rel(from, to, "action", "technology/protocol") ---
+Rel(web_app, rest_controller, "<fetches / submits ...>", "HTTPS")
+Rel(rest_controller, feature_service, "<delegates ...>")
+Rel(feature_service, feature_repository, "<reads/writes ...>")
+Rel(feature_service, cache_manager, "<reads data (cache-aside check)>")
+Rel(feature_repository, app_db, "<reads/writes>", "SQL")
+Rel(cache_manager, cache, "<reads/writes cache>", "Redis Protocol")
+Rel(msg_broker, queue_consumer, "<streams ... events>", "Kafka")
+Rel(queue_consumer, feature_service, "<triggers ...>")
+Rel(feature_service, third_party_api, "<fetches / pushes ...>", "HTTPS/REST")
+
+@enduml

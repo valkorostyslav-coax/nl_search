@@ -1,0 +1,28 @@
+@startuml C4_Elements
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title System Diagram for <Platform Name> (L1)
+
+LAYOUT_TOP_DOWN()
+skinparam linetype polyline
+
+' --- People (roles that interact with the platform) ---
+Person(admin, "<Admin Role>", "<who they are, e.g. platform staff>")
+Person(clients, "<Client Role>", "<who they are, e.g. transport companies>")
+
+' --- The system under design ---
+System(platform, "<Platform Name>", "<one-sentence responsibility of the whole platform>")
+
+' --- External systems (everything you integrate with but don't own) ---
+System_Ext(devices, "<Device Fleet>", "<physical hardware, protocols>")
+System_Ext(notifications, "<Notification System>", "<email/SMS provider>")
+System_Ext(third_party_api, "<Third-Party API>", "<what it provides>")
+
+' --- Relationships: Rel(from, to, "action", "technology/protocol") ---
+Rel(admin, platform, "<administers / manages ...>", "HTTPS")
+Rel(clients, platform, "<uses for ...>", "HTTPS")
+Rel(devices, platform, "<sends telemetry / data>", "TCP/UDP")
+Rel(platform, notifications, "<sends notifications>", "SMTP/API")
+Rel(platform, third_party_api, "<fetches / pushes ...>", "HTTPS/REST")
+
+@enduml

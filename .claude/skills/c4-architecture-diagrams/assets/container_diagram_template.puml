@@ -1,0 +1,50 @@
+@startuml C4_Elements
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Container Diagram for <Platform Name> (L2)
+
+LAYOUT_TOP_DOWN()
+skinparam linetype polyline
+
+' Optional: tag to highlight elements added/changed by the current epic
+' AddElementTag("new", $bgColor="#2E7D32", $fontColor="#ffffff", $borderColor="#1B5E20")
+' ...then add  $tags="new"  as the last argument of the new elements.
+
+' --- People ---
+Person(admin, "<Admin Role>", "<who they are>")
+Person(clients, "<Client Role>", "<who they are>")
+
+System_Boundary(platform, "<Platform Name>") {
+    ' --- Applications / services: Container(alias, "Name", "Technology", "Responsibility") ---
+    Container(web_app, "<Web Application>", "<React.js>", "<what the frontend does>")
+    Container(gateway, "<Gateway>", "<AWS LoadBalancers>", "<load balancing, SSL termination, routing>")
+    Container(api_services, "<API Services>", "<Nest.js>", "<core business logic, REST APIs, auth>")
+    Container(worker_service, "<Worker Service>", "<Node.js, Bull>", "<async workflows, consumers>")
+
+    ' --- Data stores: ContainerDb(alias, "Name", "Technology", "What it stores") ---
+    ContainerDb(app_db, "<Application Database>", "<AWS RDS PostgreSQL>", "<what it stores>")
+    ContainerDb(msg_broker, "<Message Broker>", "<Amazon MSK (Kafka)>", "<event streaming purpose>")
+    ContainerDb(cache, "<Cache Engine>", "<AWS ElastiCache (Valkey)>", "<sessions, hot data>")
+    ContainerDb(s3, "<Object Storage>", "<AWS S3>", "<files, reports, archives>")
+}
+
+' --- External systems ---
+System_Ext(devices, "<Device Fleet>", "<physical hardware, protocols>")
+System_Ext(third_party_api, "<Third-Party API>", "<what it provides>")
+
+' --- Relationships: Rel(from, to, "action", "technology/protocol") ---
+Rel(admin, web_app, "<manages ...>", "HTTPS")
+Rel(clients, web_app, "<uses for ...>", "HTTPS")
+Rel(web_app, gateway, "<API calls, real-time updates>", "HTTPS/WSS")
+Rel(gateway, api_services, "<routes client requests>", "HTTP, WSS")
+Rel(devices, gateway, "<sends telemetry>", "TCP/UDP")
+
+Rel(api_services, app_db, "<reads/writes>", "SQL")
+Rel(api_services, cache, "<caches data>", "Redis Protocol")
+Rel(api_services, msg_broker, "<publishes ...>", "Kafka")
+Rel(msg_broker, worker_service, "<consumes ... events>", "Kafka")
+Rel(worker_service, app_db, "<reads/writes>", "SQL")
+Rel(worker_service, s3, "<stores ...>", "S3 Protocol")
+Rel(api_services, third_party_api, "<fetches / pushes ...>", "HTTPS/REST")
+
+@enduml
